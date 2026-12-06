@@ -1,6 +1,6 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { ROLE_ICONS, ROLE_LABELS } from "./entity-map";
+import { ACTION_ICON_PATHS, ROLE_ICONS, ROLE_LABELS } from "./entity-map";
 import {
   formatState,
   gaugePercent,
@@ -14,6 +14,7 @@ import {
   parseNumeric,
   resolveRoles,
 } from "./resolve-entities";
+import devicePhoto from "./assets/purobot-max-3.webp?inline";
 import { cardStyles } from "./styles";
 import type {
   CardConfig,
@@ -204,6 +205,7 @@ export class PurobotMax3Card extends LitElement {
     const entityId = roles[role]!;
     const state = this._entity(roles, role);
     const disabled = isActionDisabled(state);
+    const iconPath = ACTION_ICON_PATHS[role];
     const icon = ROLE_ICONS[role] || "mdi:circle";
     return html`
       <button
@@ -213,7 +215,11 @@ export class PurobotMax3Card extends LitElement {
         title=${ROLE_LABELS[role]}
         @click=${() => this._press(entityId)}
       >
-        <ha-icon .icon=${icon}></ha-icon>
+        ${iconPath
+          ? html`<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${iconPath}></path>
+            </svg>`
+          : html`<ha-icon .icon=${icon}></ha-icon>`}
         <span>${label || ROLE_LABELS[role]}</span>
       </button>
     `;
@@ -443,36 +449,46 @@ export class PurobotMax3Card extends LitElement {
 
     return html`
       <ha-card>
-        <div class="header">
-          <div>
+        <div class="hero">
+          <img
+            src=${devicePhoto}
+            alt="PETKIT Purobot Max 3"
+            width="631"
+            height="576"
+          />
+        </div>
+        <div class="identity">
+          <div class="hero-title">
+            <div class="kicker">PETKIT</div>
             <div class="title">${title}</div>
             ${device.model
               ? html`<div class="subtitle">${device.model}</div>`
               : nothing}
           </div>
           <div class="chips">
-            ${power
-              ? html`<span class="chip ${powerOn ? "ok" : ""}"
-                  >${powerOn ? "Online" : "Off"}</span
-                >`
-              : nothing}
-            ${state && state.entity_id !== power?.entity_id
-              ? html`<span class="chip">${formatState(this.hass, state)}</span>`
-              : nothing}
-            ${this._renderOccupied(roles)}
-            ${errorText
-              ? html`<span class="chip error">${errorText}</span>`
-              : nothing}
-            ${this._alertChip(roles, "deodorizing", "Deodorizing", "")}
-            ${this._alertChip(roles, "frequent_use", "Frequent use", "warn")}
-            ${this._alertChip(roles, "litter_tray", "Tray issue")}
-            ${this._alertChip(roles, "wastebin_presence", "Bin missing")}
-            ${this._alertChip(roles, "n60_module", "N60 missing")}
-            ${this._alertChip(roles, "weight_error", "Weight error")}
-            ${this._alertChip(roles, "low_power", "Low power", "warn")}
+              ${power
+                ? html`<span class="chip ${powerOn ? "ok" : ""}"
+                    >${powerOn ? "Online" : "Off"}</span
+                  >`
+                : nothing}
+              ${state && state.entity_id !== power?.entity_id
+                ? html`<span class="chip">${formatState(this.hass, state)}</span>`
+                : nothing}
+              ${this._renderOccupied(roles)}
+              ${errorText
+                ? html`<span class="chip error">${errorText}</span>`
+                : nothing}
+              ${this._alertChip(roles, "deodorizing", "Deodorizing", "")}
+              ${this._alertChip(roles, "frequent_use", "Frequent use", "warn")}
+              ${this._alertChip(roles, "litter_tray", "Tray issue")}
+              ${this._alertChip(roles, "wastebin_presence", "Bin missing")}
+              ${this._alertChip(roles, "n60_module", "N60 missing")}
+              ${this._alertChip(roles, "weight_error", "Weight error")}
+              ${this._alertChip(roles, "low_power", "Low power", "warn")}
           </div>
         </div>
 
+        <div class="body">
         <div class="section">
           <div class="gauges">
             ${this._renderGauge(
@@ -707,6 +723,7 @@ export class PurobotMax3Card extends LitElement {
               `
             : nothing}
         </details>
+        </div>
       </ha-card>
     `;
   }

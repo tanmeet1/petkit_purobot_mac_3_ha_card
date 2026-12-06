@@ -6,29 +6,70 @@ export const cardStyles = css`
   }
 
   ha-card {
-    padding: 12px 14px 14px;
+    display: block;
+    padding: 0;
     overflow: hidden;
-  }
-
-  .header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    line-height: 1.3;
+    border-radius: var(--ha-card-border-radius, 12px);
+    background: var(--ha-card-background, var(--card-background-color, #fff));
     color: var(--primary-text-color);
   }
 
+  .hero {
+    position: relative;
+    background-color: light-dark(#f3f0e8, transparent);
+    background-image: radial-gradient(
+      ellipse at 50% 58%,
+      transparent 48%,
+      color-mix(in srgb, var(--primary-text-color, #1c1c1c) 8%, transparent)
+        100%
+    );
+  }
+
+  .hero img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    object-position: center center;
+    filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.28));
+  }
+
+  .identity {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px 0;
+  }
+
+  .hero-title {
+    min-width: 0;
+  }
+
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+  }
+
+  .title {
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--primary-text-color);
+    letter-spacing: -0.01em;
+  }
+
   .subtitle {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--secondary-text-color);
     margin-top: 2px;
+  }
+
+  .body {
+    padding: 4px 14px 14px;
   }
 
   .chips {
@@ -36,34 +77,42 @@ export const cardStyles = css`
     flex-wrap: wrap;
     gap: 6px;
     justify-content: flex-end;
+    max-width: 58%;
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.75rem;
-    background: var(--secondary-background-color, rgba(127, 127, 127, 0.15));
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.14));
     color: var(--primary-text-color);
-    max-width: 160px;
+    max-width: 148px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .chip.error {
-    background: color-mix(in srgb, var(--error-color, #db4437) 22%, transparent);
+    background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
     color: var(--error-color, #db4437);
   }
 
   .chip.warn {
     background: color-mix(in srgb, var(--warning-color, #ffa600) 22%, transparent);
+    color: var(--primary-text-color);
   }
 
   .chip.ok {
     background: color-mix(in srgb, var(--success-color, #43a047) 18%, transparent);
+    color: color-mix(
+      in srgb,
+      var(--success-color, #43a047) 72%,
+      var(--primary-text-color)
+    );
   }
 
   .section {
@@ -87,8 +136,9 @@ export const cardStyles = css`
 
   .gauge {
     background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
-    border-radius: 10px;
-    padding: 10px;
+    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.16));
+    border-radius: 14px;
+    padding: 12px;
   }
 
   .gauge-label {
@@ -135,7 +185,8 @@ export const cardStyles = css`
 
   .stat {
     background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
-    border-radius: 10px;
+    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.14));
+    border-radius: 14px;
     padding: 8px 10px;
   }
 
@@ -160,10 +211,10 @@ export const cardStyles = css`
 
   button.action {
     appearance: none;
-    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-    background: var(--card-background-color, var(--ha-card-background, white));
+    border: 1px solid color-mix(in srgb, var(--primary-color) 28%, transparent);
+    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
     color: var(--primary-text-color);
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 10px 6px;
     cursor: pointer;
     display: flex;
@@ -172,11 +223,12 @@ export const cardStyles = css`
     gap: 4px;
     font: inherit;
     font-size: 0.75rem;
-    min-height: 64px;
+    font-weight: 600;
+    min-height: 68px;
   }
 
   button.action:hover:not(:disabled) {
-    border-color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 18%, transparent);
   }
 
   button.action:disabled {
@@ -184,10 +236,17 @@ export const cardStyles = css`
     cursor: not-allowed;
   }
 
-  button.action ha-icon {
+  button.action ha-icon,
+  button.action .action-icon {
     --mdc-icon-size: 22px;
     width: 22px;
     height: 22px;
+    color: var(--primary-color);
+  }
+
+  button.action .action-icon {
+    display: block;
+    fill: currentColor;
   }
 
   .toggles {
@@ -331,6 +390,15 @@ export const cardStyles = css`
     .gauges,
     .activity-grid {
       grid-template-columns: 1fr;
+    }
+
+    .identity {
+      flex-direction: column;
+    }
+
+    .chips {
+      max-width: 100%;
+      justify-content: flex-start;
     }
   }
 `;
