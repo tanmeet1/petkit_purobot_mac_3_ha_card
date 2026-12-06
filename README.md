@@ -4,14 +4,15 @@ Purpose-built Home Assistant Lovelace card for the **Petkit Purobot Max 3**, tig
 
 ## Features
 
-- Status chips (power / state / error)
-- Litter level & wastebin gauges, N50/N60 consumables
+- Status chips (power / state / error), plus alerts when the integration reports them: occupied, deodorizing, frequent use, tray, missing bin, N60 module, weight, low power
+- Litter level & wastebin gauges, N50/N60 and purification consumables, bag state and bag counts
 - Actions: Clean, Level, Dump, Deodorize (shown when entities exist)
-- Busy-state Pause / Resume controls
-- Quick toggles: Auto clean, Avoid repeat, Auto deodorize, Do not disturb
+- Busy-state Pause / Resume / Stop controls
+- Live camera and pan controls when the device exposes them
+- Quick toggles: Auto clean, Avoid repeat, Auto deodorize, Waste covering, Do not disturb
 - Schedule: Periodic cleaning, Cleaning delay, Cleaning interval, Periodic deodorizing
-- Activity: last used by, last event, times used, average use
-- More: maintenance, reset N50/N60, child lock, display, kitten mode, and advanced switches
+- Activity: last used by, last event, times used, average use, total use
+- More: maintenance, reset N50/N60, power, lights, litter type, camera and privacy, health detection, and notification switches
 
 Configure with a single Petkit `device_id`. Entities are matched by Petkit `translation_key` / unique_id suffix, with friendly-name fallbacks.
 

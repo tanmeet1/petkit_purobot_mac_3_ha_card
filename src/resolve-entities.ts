@@ -30,6 +30,14 @@ function roleFromRegistry(
   deviceName: string | null,
 ): { role: EntityRole; strength: MatchStrength } | undefined {
   const key = entry.translation_key?.toLowerCase();
+  const domain = entry.entity_id.split(".", 1)[0];
+  // The integration uses translation_key "camera" for both the switch and the stream.
+  if (key === "camera") {
+    return {
+      role: domain === "camera" ? "camera_feed" : "camera",
+      strength: 3,
+    };
+  }
   if (key && TRANSLATION_KEY_TO_ROLE[key]) {
     return { role: TRANSLATION_KEY_TO_ROLE[key], strength: 3 };
   }
@@ -232,6 +240,8 @@ export function isDeviceBusy(
     "pause_cleaning",
     "pause_dumping",
     "pause_exit_maintenance",
+    "resume",
+    "reset_cycle",
   ];
   return pauseRoles.some((role) => {
     const s = getState(hass, roles[role]);

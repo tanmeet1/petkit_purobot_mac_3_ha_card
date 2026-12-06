@@ -224,6 +224,7 @@ export class PurobotMax3Card extends LitElement {
     if (!this._has(roles, role)) return nothing;
     const entityId = roles[role]!;
     const state = this._entity(roles, role)!;
+    if (state.entity_id.split(".", 1)[0] !== "switch") return nothing;
     const disabled = isUnavailable(state);
     return html`
       <div class="row">
@@ -329,17 +330,59 @@ export class PurobotMax3Card extends LitElement {
     `;
   }
 
+  private _alertChip(
+    roles: RoleMap,
+    role: EntityRole,
+    label: string,
+    tone: "error" | "warn" | "" = "error",
+  ): TemplateResult | typeof nothing {
+    const state = this._entity(roles, role);
+    if (!state || isUnavailable(state) || !isOn(state)) return nothing;
+    return html`<span class="chip ${tone}">${label}</span>`;
+  }
+
+  private _renderSwitches(
+    roles: RoleMap,
+    roleList: EntityRole[],
+  ): TemplateResult {
+    return html`${roleList.map((role) => this._renderSwitch(roles, role))}`;
+  }
+
+  private _renderCamera(roles: RoleMap): TemplateResult | typeof nothing {
+    const state = this._entity(roles, "camera_feed");
+    if (!state || isUnavailable(state)) return nothing;
+    const ptz: EntityRole[] = ["ptz_left", "ptz_right", "ptz_stop", "ptz_flip"];
+    return html`
+      <div class="section">
+        <div class="section-title">Camera</div>
+        <div class="camera-frame">
+          <hui-image
+            .hass=${this.hass}
+            .cameraImage=${state.entity_id}
+            cameraView="auto"
+          ></hui-image>
+        </div>
+        ${this._hasAny(roles, ptz)
+          ? html`<div class="actions ptz">${ptz.map(
+              (role) => this._renderAction(roles, role),
+            )}</div>`
+          : nothing}
+      </div>
+    `;
+  }
+
   private _renderActions(roles: RoleMap): TemplateResult {
     const busy = isDeviceBusy(this.hass, roles);
 
     if (busy) {
       const pauseResume = html`
-        ${this._renderAction(roles, "pause_cleaning")}
+        ${this._renderAction(roles, "pause_cleaning", "Pause")}
         ${this._renderAction(roles, "pause_dumping")}
         ${this._renderAction(roles, "pause_exit_maintenance")}
-        ${this._renderAction(roles, "clean", "Resume")}
+        ${this._renderAction(roles, "resume")}
         ${this._renderAction(roles, "resume_dumping")}
         ${this._renderAction(roles, "resume_exit_maintenance")}
+        ${this._renderAction(roles, "reset_cycle")}
       `;
       return html`<div class="actions">${pauseResume}</div>`;
     }
@@ -404,6 +447,14 @@ export class PurobotMax3Card extends LitElement {
             ${errorText
               ? html`<span class="chip error">${errorText}</span>`
               : nothing}
+            ${this._alertChip(roles, "toilet_occupied", "Occupied", "")}
+            ${this._alertChip(roles, "deodorizing", "Deodorizing", "")}
+            ${this._alertChip(roles, "frequent_use", "Frequent use", "warn")}
+            ${this._alertChip(roles, "litter_tray", "Tray issue")}
+            ${this._alertChip(roles, "wastebin_presence", "Bin missing")}
+            ${this._alertChip(roles, "n60_module", "N60 missing")}
+            ${this._alertChip(roles, "weight_error", "Weight error")}
+            ${this._alertChip(roles, "low_power", "Low power", "warn")}
           </div>
         </div>
 
@@ -423,7 +474,14 @@ export class PurobotMax3Card extends LitElement {
             ${this._renderStat(roles, "litter")}
             ${this._renderStat(roles, "n50")}
             ${this._renderStat(roles, "n60")}
+            ${this._renderStat(roles, "purification")}
             ${this._renderStat(roles, "litter_weight")}
+            ${this._renderStat(roles, "bag_state")}
+            ${this._renderStat(roles, "package_used")}
+            ${this._renderStat(roles, "total_package")}
+            ${this._renderStat(roles, "sand_tray")}
+            ${this._renderStat(roles, "last_pack")}
+            ${this._renderStat(roles, "last_bag")}
           </div>
         </div>
 
@@ -435,8 +493,10 @@ export class PurobotMax3Card extends LitElement {
           "pause_cleaning",
           "pause_dumping",
           "pause_exit_maintenance",
+          "resume",
           "resume_dumping",
           "resume_exit_maintenance",
+          "reset_cycle",
         ])
           ? html`
               <div class="section">
@@ -446,11 +506,14 @@ export class PurobotMax3Card extends LitElement {
             `
           : nothing}
 
+        ${this._renderCamera(roles)}
+
         ${this._hasAny(roles, [
           "auto_clean",
           "avoid_repeat",
           "auto_deodor",
           "do_not_disturb",
+          "waste_covering",
         ])
           ? html`
               <div class="section">
@@ -459,6 +522,7 @@ export class PurobotMax3Card extends LitElement {
                   ${this._renderSwitch(roles, "auto_clean")}
                   ${this._renderSwitch(roles, "avoid_repeat")}
                   ${this._renderSwitch(roles, "auto_deodor")}
+                  ${this._renderSwitch(roles, "waste_covering")}
                   ${this._renderSwitch(roles, "do_not_disturb")}
                 </div>
               </div>
@@ -489,6 +553,7 @@ export class PurobotMax3Card extends LitElement {
           "last_event",
           "times_used",
           "average_use",
+          "total_use",
         ])
           ? html`
               <div class="section">
@@ -498,6 +563,7 @@ export class PurobotMax3Card extends LitElement {
                   ${this._renderStat(roles, "last_event")}
                   ${this._renderStat(roles, "times_used")}
                   ${this._renderStat(roles, "average_use")}
+                  ${this._renderStat(roles, "total_use")}
                 </div>
               </div>
             `
@@ -520,6 +586,7 @@ export class PurobotMax3Card extends LitElement {
             </div>
           </div>
           <div class="toggles">
+            ${this._renderSwitch(roles, "power")}
             ${this._renderSwitch(roles, "child_lock")}
             ${this._renderSwitch(roles, "display")}
             ${this._renderSwitch(roles, "kitten_mode")}
@@ -528,8 +595,102 @@ export class PurobotMax3Card extends LitElement {
             ${this._renderSwitch(roles, "deep_deodor")}
             ${this._renderSwitch(roles, "enhanced_adsorption")}
             ${this._renderSwitch(roles, "light_weight")}
+            ${this._renderSwitch(roles, "light_assist")}
+            ${this._renderSwitch(roles, "toilet_light")}
+            ${this._renderSwitch(roles, "camera_light")}
             ${this._renderSelect(roles, "litter_type")}
           </div>
+          ${this._hasAny(roles, [
+            "camera",
+            "microphone",
+            "night_vision",
+            "video_timestamp",
+            "pet_tracking",
+            "privacy_mode",
+            "privacy_camera_off",
+            "privacy_camera_inward",
+            "privacy_mic_off",
+          ])
+            ? html`
+                <div class="section">
+                  <div class="section-title">Camera & privacy</div>
+                  <div class="toggles">
+                    ${this._renderSwitches(roles, [
+                      "camera",
+                      "microphone",
+                      "night_vision",
+                      "video_timestamp",
+                      "pet_tracking",
+                      "privacy_mode",
+                      "privacy_camera_off",
+                      "privacy_camera_inward",
+                      "privacy_mic_off",
+                    ])}
+                  </div>
+                </div>
+              `
+            : nothing}
+          ${this._hasAny(roles, [
+            "ai_ph",
+            "ai_yowling",
+            "soft_stool",
+            "soft_stool_stop",
+          ])
+            ? html`
+                <div class="section">
+                  <div class="section-title">Health detection</div>
+                  <div class="toggles">
+                    ${this._renderSwitches(roles, [
+                      "ai_ph",
+                      "ai_yowling",
+                      "soft_stool",
+                      "soft_stool_stop",
+                    ])}
+                  </div>
+                </div>
+              `
+            : nothing}
+          ${this._hasAny(roles, [
+            "system_sound",
+            "pet_visit_notify",
+            "pet_in_notify",
+            "toileting_notify",
+            "work_notify",
+            "litter_full_notify",
+            "sand_notify",
+            "n50_notify",
+            "n60_notify",
+            "lack_liquid_notify",
+            "work_log_notify",
+          ])
+            ? html`
+                <div class="section">
+                  <div class="section-title">Notifications</div>
+                  <div class="toggles">
+                    ${this._renderSwitches(roles, [
+                      "system_sound",
+                      "pet_visit_notify",
+                      "pet_in_notify",
+                      "toileting_notify",
+                      "work_notify",
+                      "litter_full_notify",
+                      "sand_notify",
+                      "n50_notify",
+                      "n60_notify",
+                      "lack_liquid_notify",
+                      "work_log_notify",
+                    ])}
+                  </div>
+                </div>
+              `
+            : nothing}
+          ${this._has(roles, "rssi")
+            ? html`
+                <div class="activity-grid">
+                  ${this._renderStat(roles, "rssi")}
+                </div>
+              `
+            : nothing}
         </details>
       </ha-card>
     `;

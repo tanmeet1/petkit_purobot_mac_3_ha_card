@@ -311,6 +311,22 @@ export const cardStyles = css`
     gap: 8px;
   }
 
+  .camera-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+    min-height: 160px;
+  }
+
+  .camera-frame hui-image {
+    display: block;
+    height: 200px;
+  }
+
+  .actions.ptz {
+    margin-top: 8px;
+  }
+
   @media (max-width: 420px) {
     .gauges,
     .activity-grid {
