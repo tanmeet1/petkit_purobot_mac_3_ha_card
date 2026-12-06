@@ -7,6 +7,7 @@ import {
   getDevice,
   getDeviceDisplayName,
   getState,
+  isActionDisabled,
   isDeviceBusy,
   isOn,
   isUnavailable,
@@ -202,11 +203,12 @@ export class PurobotMax3Card extends LitElement {
     if (!this._has(roles, role)) return nothing;
     const entityId = roles[role]!;
     const state = this._entity(roles, role);
-    const disabled = isUnavailable(state);
+    const disabled = isActionDisabled(state);
     const icon = ROLE_ICONS[role] || "mdi:circle";
     return html`
       <button
         class="action"
+        type="button"
         ?disabled=${disabled}
         title=${ROLE_LABELS[role]}
         @click=${() => this._press(entityId)}
@@ -330,6 +332,19 @@ export class PurobotMax3Card extends LitElement {
     `;
   }
 
+  private _renderOccupied(
+    roles: RoleMap,
+  ): TemplateResult | typeof nothing {
+    const state = this._entity(roles, "toilet_occupied");
+    if (!state || state.state === "unavailable" || state.state === "unknown") {
+      return nothing;
+    }
+    const occupied = isOn(state);
+    return html`<span class="chip ${occupied ? "warn" : "ok"}"
+      >${occupied ? "Occupied" : "Empty"}</span
+    >`;
+  }
+
   private _alertChip(
     roles: RoleMap,
     role: EntityRole,
@@ -441,13 +456,13 @@ export class PurobotMax3Card extends LitElement {
                   >${powerOn ? "Online" : "Off"}</span
                 >`
               : nothing}
-            ${state
+            ${state && state.entity_id !== power?.entity_id
               ? html`<span class="chip">${formatState(this.hass, state)}</span>`
               : nothing}
+            ${this._renderOccupied(roles)}
             ${errorText
               ? html`<span class="chip error">${errorText}</span>`
               : nothing}
-            ${this._alertChip(roles, "toilet_occupied", "Occupied", "")}
             ${this._alertChip(roles, "deodorizing", "Deodorizing", "")}
             ${this._alertChip(roles, "frequent_use", "Frequent use", "warn")}
             ${this._alertChip(roles, "litter_tray", "Tray issue")}

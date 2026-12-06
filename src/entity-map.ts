@@ -7,7 +7,8 @@ import type { EntityRole } from "./types";
 export const TRANSLATION_KEY_TO_ROLE: Record<string, EntityRole> = {
   // Status / sensors
   litter_state: "state",
-  device_status: "state",
+  // device_status is "Online" / "Offline". The header already shows that from
+  // the power switch. Mapping it here replaced the work state (Idle, Cleaning).
   error_message: "error",
   power: "power",
   rssi: "rssi",

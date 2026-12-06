@@ -175,6 +175,15 @@ export function isUnavailable(state: HassEntity | undefined): boolean {
   return state.state === "unavailable" || state.state === "unknown";
 }
 
+/**
+ * Button entities report "unknown" until they are pressed once. That is their
+ * normal resting state. Only "unavailable" means the device will reject the press.
+ */
+export function isActionDisabled(state: HassEntity | undefined): boolean {
+  if (!state) return true;
+  return state.state === "unavailable";
+}
+
 export function isOn(state: HassEntity | undefined): boolean {
   return state?.state === "on" || state?.state === "true";
 }
